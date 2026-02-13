@@ -13,6 +13,7 @@ import Register from '../pages/Register'
 import ForgotPassword from '../pages/ForgotPassword'
 import OtpVerification from '../pages/OTPVerification'
 import ResetPassword from '../pages/ResetPassword'
+import ChangePasswordOtpVerification from '../pages/ChangePasswordOtpVerification'
 
 
 const AppRoutes = () => {
@@ -32,7 +33,9 @@ const AppRoutes = () => {
         <Route path='/register' element={<Register />} />
         <Route path='/forgot-password' element={<ForgotPassword />} />
         <Route path='/verify-otp' element={<OtpVerification />} />
+        <Route path='/otpverification' element={<ChangePasswordOtpVerification />} />
         <Route path='/reset-password' element={<ResetPassword />} />
+        <Route path='/dashboard' element={<h1>404 Not Found</h1>} />
       </Route>
     </Routes>
   )

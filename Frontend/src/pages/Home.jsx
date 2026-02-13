@@ -13,7 +13,6 @@ const Home = () => {
       <Features />
       <PopularCourses />
       <Testimonials />
-      <CallToAction />
       <LearningJourney />
       <Newsletter />
     </>

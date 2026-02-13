@@ -1,7 +1,49 @@
+import { useState } from "react";
 import Button from "../components/common/Button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../api/api";
+
 
 const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!email || !password) {
+      setError("Email and password are required");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await loginUser({email, password});
+
+      console.log("Login Success:", response.data);
+
+      // 🔐 Save token (example)
+      localStorage.setItem("token", response.data.token);
+
+      // optional: save user
+      localStorage.setItem("user", JSON.stringify(response.data.user));
+
+      // Redirect after login
+      navigate("/dashboard"); // or "/dashboard"
+
+    } catch (err) {
+      console.error(err.response?.data || err.message);
+      setError(err.response?.data?.message || "Invalid email or password");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div>
       <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
@@ -24,15 +66,19 @@ const Login = () => {
               Login to your account
             </h2>
 
-            <form className="space-y-4">
+            <form className="space-y-4" onSubmit={handleSubmit}>
               <input
                 type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
                 className="w-full border p-3 rounded-lg focus:outline-blue-600"
               />
 
               <input
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 className="w-full border p-3 rounded-lg focus:outline-blue-600"
               />
@@ -45,9 +91,9 @@ const Login = () => {
                   Forgot password?
                 </Link>
               </div>
-
-              <Button type="submit" className="w-full">
-                Login
+              {error && <p className="text-red-500 text-sm">{error}</p>}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Logging in..." : "Login"}
               </Button>
             </form>
 

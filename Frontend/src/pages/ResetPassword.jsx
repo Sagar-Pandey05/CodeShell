@@ -1,22 +1,54 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { changePassword } from "../api/api";
 
 const ResetPassword = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const email = location.state?.email;
+
+  if (!email) {
+    navigate("/forgot-password");
+  }
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      setError("Passwords do not match");
       return;
     }
 
-    // API CALL WILL GO HERE
-    console.log("New Password:", password);
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await changePassword({
+        email,
+        newPassword: password,
+        confirmPassword,
+      });
+
+      console.log("Password Changed:", response.data);
+
+      alert("Password changed successfully!");
+      navigate("/login");
+
+    } catch (err) {
+      console.error(err.response?.data || err.message);
+      setError(
+        err.response?.data?.message || "Failed to reset password"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
@@ -74,13 +106,15 @@ const ResetPassword = () => {
               Show Password
             </label>
           </div>
+          {error && <p className="text-red-500 text-sm">{error}</p>}
 
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition"
+            disabled={loading}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition disabled:opacity-60"
           >
-            Reset Password
+            {loading ? "Resetting..." : "Reset Password"}
           </button>
         </form>
 

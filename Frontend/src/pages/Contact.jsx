@@ -6,6 +6,7 @@ const Contact = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    mobile: "",
     subject: "",
     message: "",
   });
@@ -20,9 +21,9 @@ const Contact = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
   
-    const { name, email, subject, message } = formData;
+    const { name, email, mobile, subject, message } = formData;
   
-    if (!name || !email || !subject || !message) {
+    if (!name || !email || !mobile || !subject || !message) {
       toast.error("Please fill all fields");
       return;
     }
@@ -31,6 +32,7 @@ const Contact = () => {
       access_key: import.meta.env.VITE_WEB3FORMS_KEY,
       name,
       email,
+      mobile,
       subject,
       message,
     };
@@ -51,6 +53,7 @@ const Contact = () => {
         setFormData({
           name: "",
           email: "",
+          mobile: "",
           subject: "",
           message: "",
         });
@@ -104,6 +107,14 @@ const Contact = () => {
               placeholder="Your Email"
               name="email"
               value={formData.email}
+              onChange={handleChange}
+              className="w-full border px-4 py-3 rounded-lg outline-none focus:border-blue-600"
+            />
+            <input
+              type="tel"
+              placeholder="Your Mobile"
+              name="mobile"
+              value={formData.mobile}
               onChange={handleChange}
               className="w-full border px-4 py-3 rounded-lg outline-none focus:border-blue-600"
             />
